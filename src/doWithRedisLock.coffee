@@ -1,4 +1,5 @@
 _ = require "lodash"
+crypto = require "crypto"
 Promise = require "bluebird"
 Redis = require "ioredis"
 Redlock = require "redlock"
@@ -7,8 +8,10 @@ LockError = Redlock.LockError
 
 clients = {}
 
+hash = (value) -> crypto.createHash("sha256").update(value or "").digest "hex"
+
 clientKey = ({ port, host, auth, db, connectionName }) ->
-  JSON.stringify { port, host, auth, db: db or 1, connectionName }
+  JSON.stringify { port, host, auth: hash(auth), db: db or 1, connectionName }
 
 createClient = ({ port, host, auth, db, connectionName }, key) ->
   client = Promise.promisifyAll new Redis { port, host, connectionName, family: 4, password: auth, db: db or 1 }
