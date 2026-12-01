@@ -1,15 +1,27 @@
 _ = require "lodash"
+crypto = require "crypto"
 Promise = require "bluebird"
 Redis = require "ioredis"
 Redlock = require "redlock"
 debug = require("debug") "do-with-redis-lock"
 LockError = Redlock.LockError
 
-setRedis = ({ port, host, auth, db, connectionName, redisClient }) ->
-  redisGetter = -> Promise.promisifyAll(
-    if redisClient then redisClient else new Redis { port, host, connectionName, family: 4, password: auth, db: db or 1 }
-   )
-  _.memoize redisGetter, JSON.stringify
+clients = {}
+
+hash = (value) -> crypto.createHash("sha256").update(value or "").digest "hex"
+
+clientKey = ({ port, host, auth, db, connectionName }) ->
+  JSON.stringify { port, host, auth: hash(auth), db: db or 1, connectionName }
+
+createClient = ({ port, host, auth, db, connectionName }, key) ->
+  client = Promise.promisifyAll new Redis { port, host, connectionName, family: 4, password: auth, db: db or 1 }
+  client.once "end", -> delete clients[key] if clients[key] is client
+  client
+
+getRedis = (connection) ->
+  return Promise.promisifyAll connection.redisClient if connection.redisClient
+  key = clientKey connection
+  clients[key] ?= createClient connection, key
 
 redisIsConfigured = ({ port, host, auth, redisClient }) ->
   redisClient? or ( port? and host? and auth? )
@@ -29,6 +41,7 @@ connected = (redis, options) ->
   
 
 module.exports = (connection) -> 
-  if connection? and redisIsConfigured(connection) then redis = setRedis(connection) else throw new Error "Missing connection credentials"
+  throw new Error "Missing connection credentials" unless connection? and redisIsConfigured(connection)
+  redis = -> getRedis connection
   (command, key, expire = 120, options = {}) ->
     connected(redis, options).execute command, key, expire * 1000
