@@ -1,3 +1,11 @@
+## [3.2.1](https://github.com/Parsimotion/do-with-redis-lock/compare/v3.2.0...v3.2.1) (2026-12-03)
+
+
+### Bug Fixes
+
+* compartir la conexión a redis entre instancias con la misma configuración ([0c1d297](https://github.com/Parsimotion/do-with-redis-lock/commit/0c1d2976266872270330ff4af2b65d4b6c387155))
+* no guardar la password de redis en texto plano en la key del cache ([953d209](https://github.com/Parsimotion/do-with-redis-lock/commit/953d2091ffca28870849e3d5e1ec7d1b0434fee2))
+
 # [3.2.0](https://github.com/Parsimotion/do-with-redis-lock/compare/v3.1.0...v3.2.0) (2025-10-02)
 
 
