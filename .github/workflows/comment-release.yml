@@ -22,6 +22,8 @@ jobs:
       - name: Get next version to release
         id: pre-version
         uses: Parsimotion/public-workflows/.github/actions/analyze-release@main
+        env:
+          NPM_TOKEN: ${{ secrets.NPM_PUBLISH_TOKEN }}
 
       - name: Comment on PR with bump info
         if: steps.pre-version.outputs.bump != ''
