@@ -4,3 +4,4 @@ do-with-redis-lock.sublime-project
 do-with-redis-lock.sublime-workspace
 .husky
 .github
+test

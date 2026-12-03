@@ -19,7 +19,7 @@
     "node": ">=18"
   },
   "scripts": {
-    "test": "find ./ -name '*.spec.coffee' | xargs ./node_modules/mocha/bin/mocha --compilers coffee:coffee-script/register -R spec",
+    "test": "find ./src -name \"*.spec.coffee\" | xargs ./node_modules/mocha/bin/mocha --exit --compilers coffee:coffee-script/register -R spec ./test/redisServer.js",
     "build": "grunt build",
     "prepare": "husky"
   },
@@ -33,6 +33,7 @@
     "grunt-mocha-test": "^0.13.3",
     "husky": "^9.1.7",
     "mocha": "^4.0.1",
+    "redis-memory-server": "^0.18.1",
     "should": "^13.2.0",
     "sinon": "^4.1.3"
   }
